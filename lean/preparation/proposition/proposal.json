@@ -1,0 +1,120 @@
+{
+  "clauses": [
+    {
+      "excerpt": "A DDM labeling is a bijection onto the integers 1 through n for which all incoming minus outgoing label sums have the same integer value.",
+      "id": "consecutive-labels",
+      "lean_fragment": "def DDMOGConnectedMinimum.label {n : ℕ} (v : Fin n) : ℤ := (v.val : ℤ) + 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A DDM labeling is a bijection onto the integers 1 through n for which all incoming minus outgoing label sums have the same integer value.",
+      "id": "weight",
+      "lean_fragment": "exact (∑ u, if arc u v then label u else 0) -\n    ∑ u, if arc v u then label u else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A graph is a simple orientation with no isolated vertices. Connectivity refers to the underlying undirected graph.",
+      "id": "graph-class",
+      "lean_fragment": "Std.Asymm arc ∧\n  (∀ v, ∃ u, arc v u ∨ arc u v) ∧\n  (SimpleGraph.fromRel arc).Connected ∧\n  (∃ magic : ℤ, ∀ v, weight arc v = magic)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every positive integer $n$, determine the minimum arc count of a connected nontrivial difference distance magic oriented graph (DDMOG) on $n$ vertices, recording when no such graph exists.",
+      "id": "arc-count",
+      "lean_fragment": "def DDMOGConnectedMinimum.connectedArcCounts (n : ℕ) : Set ℕ :=\n  {m | ∃ arc : Fin n → Fin n → Prop, ConnectedNontrivialDDMOG arc ∧ arcCount arc = m}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "At each feasible order, determine whether this minimum differs from $MS(n)$, the minimum over all DDMOGs on $n$ vertices with no isolated vertices.",
+      "id": "baseline",
+      "lean_fragment": "def DDMOGConnectedMinimum.paperMS (n : ℕ) : Option ℕ :=\n  match n with\n  | 0 | 1 | 2 | 3 | 4 => none\n  | 5 => some 8\n  | 6 => some 11\n  | 7 => some 12\n  | 8 => some 13\n  | 9 => some 15\n  | n => some (if n % 4 = 2 then 3 * n / 2 + 1 else (3 * n + 1) / 2)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each set partition of these labels into $k$ blocks, take the product of $1+t x_j^i x_i^{-j}+t x_i^j x_j^{-i}$ over pairs $i<j$ in the same block. Let $c_{n,m}$ be the coefficient of $t^m x_1^0\\cdots x_n^0$ in the sum of these products with weights $(-1)^{k-1}(k-1)!$.",
+      "id": "coefficient",
+      "lean_fragment": "abbrev DDMOGConnectedMinimum.LaurentPolynomial (n : ℕ) := AddMonoidAlgebra ℤ (ℕ × (Fin n → ℤ))\n\ndef DDMOGConnectedMinimum.weightStep {n : ℕ} (i j : Fin n) (v : Fin n) : ℤ :=\n  (if v = j then label i else 0) - (if v = i then label j else 0)\n\n/-- The terms for no arc, the arc from `i` to `j`, and its reversal. -/\nnoncomputable def DDMOGConnectedMinimum.pairFactor {n : ℕ} (i j : Fin n) : LaurentPolynomial n :=\n  1 + AddMonoidAlgebra.single (1, weightStep i j) 1 +\n    AddMonoidAlgebra.single (1, -weightStep i j) 1\n\nnoncomputable def DDMOGConnectedMinimum.partitionPolynomial {n : ℕ} (p : Finpartition (univ : Finset (Fin n))) :\n    LaurentPolynomial n :=\n  ∏ block ∈ p.parts,\n    ∏ pair ∈ (block ×ˢ block).filter (fun pair => pair.1 < pair.2),\n      pairFactor pair.1 pair.2\n\n/-- Integer coefficient of arc degree `m` and weight vector zero after partition inversion. -/\nnoncomputable def DDMOGConnectedMinimum.connectedCoefficient (n m : ℕ) : ℤ :=\n  ∑ p : Finpartition (univ : Finset (Fin n)),\n    (-1 : ℤ) ^ (p.parts.card - 1) * (p.parts.card - 1).factorial *\n      (partitionPolynomial p).coeff (m, 0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The target requires attainment and the universal lower bound.",
+      "id": "minimum",
+      "lean_fragment": "(proposedMinimum n = none ↔ connectedArcCounts n = ∅) ∧\n    (∀ m, proposedMinimum n = some m ↔ IsLeast (connectedArcCounts n) m)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "At feasible $n$ the proposed test for a difference from the value in Table 2 is $c_{n,MS(n)}=0$.",
+      "id": "comparison",
+      "lean_fragment": "(∀ m, proposedMinimum n = some m →\n      ∃ baseline, paperMS n = some baseline ∧\n        (m ≠ baseline ↔ connectedCoefficient n baseline = 0))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-497d437410cbc7a1ea169f4a131f5b79e4e43479",
+  "reading": {
+    "en": {
+      "contribution": "The proposed finite partition coefficient formula specifies a minimum or infeasibility at each positive order and tests equality with the published unrestricted minimum. The proposition demands that this formula give both attainment and a universal lower bound, plus the exact test for a gap.",
+      "credit": "Roza Aceska, McKailyn Lort, Allison Ripperger and Zach Wilcher, arXiv:2611.10196v1, Question 1.15, Definitions 1.1–1.2 and 1.13, Theorem 1.14 and Table 2. Their companion data at e087045a726b8e760dac7307a3e762d79c3ddc34 establish connected attainment at 10 and 13–23. TrureTuring at 5946c2135a8058501e3e5253290a7f766ae1443c has declarations connectedArcCounts11_isLeast, connectedArcCounts12_isLeast, connectedArcCounts24_isLeast and connectedArcCounts25_isLeast for 18,19,36,38 respectively. The full target requests an all-order proof.",
+      "motivation": "Question 1.15 asks for the effect of connectivity on sparsest difference distance magic oriented graphs. Theorem 1.14 determines the unrestricted nontrivial minimum; the authors report difficulty attaining it with connected graphs at certain orders.",
+      "statement": "For every positive integer $n$, determine the minimum arc count of a connected nontrivial difference distance magic oriented graph (DDMOG) on $n$ vertices, recording when no such graph exists. At each feasible order, determine whether this minimum differs from $MS(n)$, the minimum over all DDMOGs on $n$ vertices with no isolated vertices.\n\nThe Lean target gives an exact coefficient formula for both answers. Index the vertices by their labels $1,\\ldots,n$. For each set partition of these labels into $k$ blocks, take the product of $1+t x_j^i x_i^{-j}+t x_i^j x_j^{-i}$ over pairs $i<j$ in the same block. Let $c_{n,m}$ be the coefficient of $t^m x_1^0\\cdots x_n^0$ in the sum of these products with weights $(-1)^{k-1}(k-1)!$. For $n>1$, the proposed minimum is the first $m$ with $c_{n,m}>0$ among $0\\le m\\le\\binom n2$. If there is no such $m$, or if $n=1$, the formula returns no minimum. The target requires attainment and the universal lower bound. At feasible $n$ the proposed test for a difference from the value in Table 2 is $c_{n,MS(n)}=0$.",
+      "title": "Minimum arc count of a connected difference distance magic oriented graph"
+    },
+    "zh": {
+      "contribution": "拟议的有限划分系数公式对每个正整数阶给出最少弧数或无可行图，并判定是否达到原文最小值。命题要求同时证明可达到性、通用下界及差异判定。",
+      "credit": "原问题及无孤立点最小值归于 Roza Aceska、McKailyn Lort、Allison Ripperger、Zach Wilcher（arXiv:2611.10196v1 问题 1.15，定义 1.1–1.2、1.13，定理 1.14、表 2）。配套数据固定到 e087045a726b8e760dac7307a3e762d79c3ddc34，其中 10 阶及 13 至 23 阶达到连通最小值。TrureTuring 固定提交 5946c2135a8058501e3e5253290a7f766ae1443c 中四条最小值声明的阶数分别为 11、12、24、25，数值为 18、19、36、38。完整目标要求全阶数的形式化证明。",
+      "motivation": "原文问题 1.15 研究连通性对非平凡差分距离幻定向图最稀疏弧数的影响。定理 1.14 已给出无孤立点图的最少弧数，作者指出部分阶数未找到达到该值的连通图。",
+      "statement": "对每个正整数 $n$，求 $n$ 阶连通非平凡差分距离幻定向图（DDMOG）的最少弧数，并判定哪些阶数没有这样的图。对每个可行阶数，判定连通最小值是否不同于 $MS(n)$。这里 $MS(n)$ 取遍所有无孤立点的 $n$ 阶 DDMOG。\n\nLean 目标给出两问的精确系数公式。用标号 $1,\\ldots,n$ 索引顶点。将标号集划分成 $k$ 个块，对每个同块数对 $i<j$ 取因子 $1+t x_j^i x_i^{-j}+t x_i^j x_j^{-i}$，并将这些因子相乘。令 $c_{n,m}$ 是各划分的乘积按 $(-1)^{k-1}(k-1)!$ 加权求和后 $t^m x_1^0\\cdots x_n^0$ 的系数。当 $n>1$ 时，公式取 $0\\le m\\le\\binom n2$ 中第一个满足 $c_{n,m}>0$ 的 $m$。没有这样的 $m$ 或 $n=1$ 时，公式返回无最小值。目标要求该值可达到且是通用下界。对可行阶数，公式以 $c_{n,MS(n)}=0$ 判定是否与表 2 的值不同。",
+      "title": "连通差分距离幻定向图的最少弧数"
+    }
+  },
+  "repository": "lean4human/L4H-20261206-165902-3BA3-DDMOGConnectedMinimumArcCount",
+  "review_scope": {
+    "boundary_cases": "n=0 excluded, n=1 no isolate-free graph, n=2–4 excluded by the paper Lemma 1.3 and subsequent paragraph. Table 2 values for orders 5–9 are exact. The connected expression handles every n≥10 without cutoff, using inclusive bound n.choose 2.",
+    "correspondence": {
+      "conclusion": "The three conjuncts give exactly infeasibility, exact minimum with attainment and all feasible values bounded below, and the iff for deviation from the unrestricted minimum.",
+      "correspondence": "Transport the bijection to Fin n. For each unordered pair, the polynomial factor chooses no arc or precisely one orientation and encodes its signed weight increments. For each graph its multiplicity after partition summation is 1 if connected, 0 otherwise by the falling-factorial identity. Thus positive coefficients determine all possible counts for n>1. The singleton is removed explicitly. The first positive coefficient determines the least count and zero coefficient at the paper baseline characterizes the strict gap.",
+      "definitions": "Definitions 1.1 and 1.2 and the following paragraph fix the consecutive positive labels, incoming-minus-outgoing weight, common magic zero and no isolates. Definition 1.13 fixes the comparison class. Theorem 1.14 Table 2 supplies paperMS. The manuscript proposes the partition expression; the source does not state that expression.",
+      "hypotheses": "Every n>0, finite simple orientations represented by asymmetric relations on Fin n with consecutive labeling, no isolated vertices and connectivity of SimpleGraph.fromRel. Common integer weights are zero by weighted cancellation. There is no extra restriction on n modulo 4 for feasibility.",
+      "reviewer": "site-review-iPZip2lTqEqPzyUQil6zoUHUpD4NXldDvwJYN1PLOwo",
+      "scope": "Both questions over all positive orders, including infeasible orders. The coefficient formula need not simplify to a piecewise arithmetic expression to answer them. It is a concrete finite expression with proof obligations, distinct from the four verified-source fixed-order declarations. The paper leaves the general connected problem open in this version.",
+      "source_statement": "Question 1.15, arXiv:2611.10196v1, https://arxiv.org/html/2611.10196v1#S1.Thmtheorem15: “Given any positive integer n, how many arcs must a connected minimal sparsity DDMOG have? Moreover, for which n does this number of arcs differ from MS(n)?”"
+    },
+    "dependencies": "Frozen Target.lean imports Mathlib only. Mathlib revision 56a005855ea17e0b0958f73ec801ae140b0a1679 and Lean 4.35.0 from frozen lean/targets.json. The four upstream declarations and companion matrices support limited prior credit and do not supply a proof of the all-order proposition.",
+    "domains": "Natural positive n, finite vertex type Fin n, integer labels and weights, natural arc counts and integer multivariate coefficients with group-valued vertex exponents. Option ℕ expresses no minimum.",
+    "nonvacuity": "The constrained class has attained examples at order 5 and many larger orders. Leastness requires explicit membership and bound, and the proposed minimum is selected by a concrete coefficient independent of the feasible graph set. The none iff prevents vacuity in no-result cases.",
+    "preparer": "site-publication-497d437410cbc7a1ea169f4a131f5b79e4e43479",
+    "reviewer": "site-review-iPZip2lTqEqPzyUQil6zoUHUpD4NXldDvwJYN1PLOwo",
+    "source_sha256": "c7fb04dacb1cfc9a8a77acf5b06a6e092a485e7b0067006986089d0b8b9e3b35",
+    "target_digest": "dc96837e20de792345555d4a4c078f5f1d98fd80e777bcb85e3b7d60dbde71c0"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Roza Aceska",
+      "McKailyn Lort",
+      "Allison Ripperger",
+      "Zach Wilcher"
+    ],
+    "locator": "Question 1.15, Definitions 1.1–1.2 and 1.13, Theorem 1.14 and Table 2",
+    "path": "README.md",
+    "prior_credit": "Theorem 1.14 and Table 2 give MS(n). The paper and its companion data give connected attainment at n = 10 and n = 13 through 23. The pinned trureturing declarations give the connected minima 18, 19, 36 and 38 at orders 11, 12, 24 and 25 respectively. The first two exceed MS(n) by one, and the last two equal MS(n).",
+    "revision": "497d437410cbc7a1ea169f4a131f5b79e4e43479",
+    "sha256": "c7fb04dacb1cfc9a8a77acf5b06a6e092a485e7b0067006986089d0b8b9e3b35"
+  },
+  "source_digest": "c7fb04dacb1cfc9a8a77acf5b06a6e092a485e7b0067006986089d0b8b9e3b35",
+  "sources": {
+    "README.md": {
+      "sha256": "c7fb04dacb1cfc9a8a77acf5b06a6e092a485e7b0067006986089d0b8b9e3b35"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Finset\nopen scoped BigOperators\n\n/-- The index `v` represents the paper's vertex label `v + 1`. -/\ndef DDMOGConnectedMinimum.label {n : ℕ} (v : Fin n) : ℤ := (v.val : ℤ) + 1\n\n/-- Definition 1.1 uses the incoming sum minus the outgoing sum. -/\nnoncomputable def DDMOGConnectedMinimum.weight {n : ℕ} (arc : Fin n → Fin n → Prop) (v : Fin n) : ℤ := by\n  classical\n  exact (∑ u, if arc u v then label u else 0) -\n    ∑ u, if arc v u then label u else 0\n\n/-- Transport the graph across its consecutive labeling to use `Fin n` as the vertices. -/\ndef DDMOGConnectedMinimum.ConnectedNontrivialDDMOG {n : ℕ} (arc : Fin n → Fin n → Prop) : Prop :=\n  Std.Asymm arc ∧\n  (∀ v, ∃ u, arc v u ∨ arc u v) ∧\n  (SimpleGraph.fromRel arc).Connected ∧\n  (∃ magic : ℤ, ∀ v, weight arc v = magic)\n\nnoncomputable def DDMOGConnectedMinimum.arcCount {n : ℕ} (arc : Fin n → Fin n → Prop) : ℕ := by\n  classical\n  exact (univ.filter fun pair : Fin n × Fin n => arc pair.1 pair.2).card\n\ndef DDMOGConnectedMinimum.connectedArcCounts (n : ℕ) : Set ℕ :=\n  {m | ∃ arc : Fin n → Fin n → Prop, ConnectedNontrivialDDMOG arc ∧ arcCount arc = m}\n\n/-- Theorem 1.14 and Table 2 give the minimum over DDMOGs with no isolated vertices. -/\ndef DDMOGConnectedMinimum.paperMS (n : ℕ) : Option ℕ :=\n  match n with\n  | 0 | 1 | 2 | 3 | 4 => none\n  | 5 => some 8\n  | 6 => some 11\n  | 7 => some 12\n  | 8 => some 13\n  | 9 => some 15\n  | n => some (if n % 4 = 2 then 3 * n / 2 + 1 else (3 * n + 1) / 2)\n\n/-- The first exponent counts arcs. The remaining exponents record the vertex weights. -/\nabbrev DDMOGConnectedMinimum.LaurentPolynomial (n : ℕ) := AddMonoidAlgebra ℤ (ℕ × (Fin n → ℤ))\n\ndef DDMOGConnectedMinimum.weightStep {n : ℕ} (i j : Fin n) (v : Fin n) : ℤ :=\n  (if v = j then label i else 0) - (if v = i then label j else 0)\n\n/-- The terms for no arc, the arc from `i` to `j`, and its reversal. -/\nnoncomputable def DDMOGConnectedMinimum.pairFactor {n : ℕ} (i j : Fin n) : LaurentPolynomial n :=\n  1 + AddMonoidAlgebra.single (1, weightStep i j) 1 +\n    AddMonoidAlgebra.single (1, -weightStep i j) 1\n\nnoncomputable def DDMOGConnectedMinimum.partitionPolynomial {n : ℕ} (p : Finpartition (univ : Finset (Fin n))) :\n    LaurentPolynomial n :=\n  ∏ block ∈ p.parts,\n    ∏ pair ∈ (block ×ˢ block).filter (fun pair => pair.1 < pair.2),\n      pairFactor pair.1 pair.2\n\n/-- Integer coefficient of arc degree `m` and weight vector zero after partition inversion. -/\nnoncomputable def DDMOGConnectedMinimum.connectedCoefficient (n m : ℕ) : ℤ :=\n  ∑ p : Finpartition (univ : Finset (Fin n)),\n    (-1 : ℤ) ^ (p.parts.card - 1) * (p.parts.card - 1).factorial *\n      (partitionPolynomial p).coeff (m, 0)\n\n/-- An answer computed from the coefficients and the bound on the number of unordered pairs.\nThe one-vertex connected graph has an isolate and is excluded. -/\nnoncomputable def DDMOGConnectedMinimum.proposedMinimum (n : ℕ) : Option ℕ :=\n  if n ≤ 1 then none\n  else (List.range (n.choose 2 + 1)).find? fun m => decide (0 < connectedCoefficient n m)\n\n/-- Question 1.15 in coefficient form. Leastness gives attainment and the lower bound. -/\ndef wishpool_target_prop : Prop :=\n  open DDMOGConnectedMinimum in\n  ∀ n : ℕ, 0 < n →\n    (proposedMinimum n = none ↔ connectedArcCounts n = ∅) ∧\n    (∀ m, proposedMinimum n = some m ↔ IsLeast (connectedArcCounts n) m) ∧\n    (∀ m, proposedMinimum n = some m →\n      ∃ baseline, paperMS n = some baseline ∧\n        (m ≠ baseline ↔ connectedCoefficient n baseline = 0))\n",
+    "state": "preparing",
+    "target_digest": "dc96837e20de792345555d4a4c078f5f1d98fd80e777bcb85e3b7d60dbde71c0"
+  },
+  "target_id": "proposition"
+}

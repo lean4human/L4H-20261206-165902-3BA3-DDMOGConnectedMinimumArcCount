@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "At n=1 the sole label is 1, and no nontrivial graph exists. The target ranges over n>0.",
+      "clause": "consecutive-labels",
+      "conclusion": "The relabeling preserves every adjacency, weight, component and arc count.",
+      "definitions": "Fin n has the values 0,...,n-1. Adding one in ℤ is a bijection to the source label interval.",
+      "dependencies": "Mathlib Fin and integer arithmetic.",
+      "hypotheses": "Definition 1.2 requires an actual bijective labeling, which is encoded by using the labeling as the vertex index.",
+      "nonvacuity": "The class contains all consecutive labelings up to relabeling.",
+      "quantifiers": "Every vertex of an n-element carrier has a distinct label in 1,...,n. Conversely transport any bijective labeling to Fin n via its inverse.",
+      "scope_and_credit": "Definition 1.2, arXiv:2611.10196v1, https://arxiv.org/html/2611.10196v1#S1.Thmtheorem2 explicitly says “there exists a bijective labeling” onto {1,2,...,n}.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At every positive n the total label sum is n(n+1)/2>0. Empty-neighborhood sums vanish.",
+      "clause": "weight",
+      "conclusion": "The displayed expression equals wt_g(v). If all weights equal k, summing label(v)*weight(v) cancels arc by arc, hence k=0 since the total label sum is positive.",
+      "definitions": "The first sum selects incoming arcs u→v, the second outgoing arcs v→u. Both sums and subtraction are integral.",
+      "dependencies": "Finite sum identities and integer arithmetic suffice for weighted cancellation.",
+      "hypotheses": "The orientation is simple, so each neighbor contributes once.",
+      "nonvacuity": "A common weight is a genuine constraint for each vertex.",
+      "quantifiers": "The finite sums range over every u in Fin n for each v.",
+      "scope_and_credit": "Definition 1.1 explicitly states “Here ... respectively denote the incoming and outgoing neighborhoods”; the paragraph after Definition 1.2 states “In general, the magic constant of a DDMOG is always 0.” https://arxiv.org/html/2611.10196v1#S1.Thmtheorem1",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The no-isolate condition excludes the edgeless connected singleton. At positive n=2,3,4 no nontrivial DDMOG exists by Lemma 1.3 and the following K4 observation.",
+      "clause": "graph-class",
+      "conclusion": "The predicate defines the feasible connected nontrivial class in Question 1.15.",
+      "definitions": "Asymm rules out loops and both directions on one pair. SimpleGraph.fromRel_adj gives v≠w ∧ (arc v w ∨ arc w v), exactly the underlying graph.",
+      "dependencies": "Mathlib Std.Asymm and SimpleGraph.Connected/fromRel.",
+      "hypotheses": "The source finite simple orientation, nontriviality, connectivity and DDM labeling are all present.",
+      "nonvacuity": "The source Table 2 and its 5-vertex example show feasibility at n=5. The pinned companion matrices provide more connected examples.",
+      "quantifiers": "Each ordered pair is assigned a proposition. Every vertex has an incident arc, every pair is joined by an undirected path, and one integer works for every vertex.",
+      "scope_and_credit": "Section 1.1 says “Every graph in this work will be finite and simple (no loops and no multiple edges between adjacent vertices).” After Definition 1.2: “If a DDMOG has any isolated vertices, then we say it is a trivial DDMOG.”",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "All counts are between 0 and n.choose 2 inclusive. The set is empty at orders 1 through 4.",
+      "clause": "arc-count",
+      "conclusion": "The set corresponds to the feasible values of |E(G→)|, including attainment witnesses.",
+      "definitions": "arcCount filters all Fin n × Fin n ordered pairs by arc and takes the cardinality. Asymmetry means at most one per unordered pair.",
+      "dependencies": "Mathlib Finset.card and Set membership express the number of ordered pairs satisfying the relation; asymmetry then bounds the cardinality by the number of unordered vertex pairs.",
+      "hypotheses": "ConnectedNontrivialDDMOG includes the full graph predicate.",
+      "nonvacuity": "At n=5 a connected orientation of size 8 exists. None at small orders is a meaningful outcome.",
+      "quantifiers": "For each n and each natural m, the set includes exactly counts of some qualifying orientation.",
+      "scope_and_credit": "Question 1.15 asks “Given any positive integer n, how many arcs must a connected minimal sparsity DDMOG have?” Definition 1.13 defines minimal sparsity by comparing the count with every graph in its class.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Table 2 gives 8,11,12,13,15 for n=5,6,7,8,9 respectively. Its following paragraph explicitly excludes n<5. n=0 is outside the theorem target.",
+      "clause": "baseline",
+      "conclusion": "Each feasible connected minimum is ≥ the corresponding paperMS value.",
+      "definitions": "The value at n≥10 is 3n/2+1 for n≡2 mod 4 and ceil(3n/2) otherwise, the latter equal to (3n+1)/2 with natural division.",
+      "dependencies": "Theorem 1.14/Table 2 of the pinned paper supplies the baseline; it is encoded as data, not an assumed equality of connected minima.",
+      "hypotheses": "Definition 1.13 ranges over all nontrivial DDMOGs, so the connected feasible class is a subset.",
+      "nonvacuity": "At n=11,12 the baseline is 17,18, and the connected endpoints cited in TrureTuring give 18,19.",
+      "quantifiers": "All positive orders, with Option encoding the undefined value at orders below 5.",
+      "scope_and_credit": "Definition 1.13 and Theorem 1.14, https://arxiv.org/html/2611.10196v1#S1.Thmtheorem14. “The values of MS(n) are as listed in Table 2.”",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n=1 the coefficient of degree 0 counts the isolated singleton, handled by proposedMinimum. At n>1 an underlying connected graph has no isolate. n=0 excluded. The exponent m is bounded by n choose 2.",
+      "clause": "coefficient",
+      "conclusion": "For an orientation with r connected components, the total signed multiplicity is the sum over k of S(r,k)(-1)^(k-1)(k-1)!, equal to the coefficient of y in y^r by expansion in falling factorials. It is 1 at r=1 and 0 at r>1. Thus the coefficient counts connected balanced orientations with exactly m arcs.",
+      "definitions": "AddMonoidAlgebra ℤ (ℕ × (Fin n → ℤ)) has exponent addition in arc degree and integral weight vector. weightStep i j adds label i at j and subtracts label j at i. pairFactor gives the empty choice or either single orientation; i<j includes each distinct unordered pair once.",
+      "dependencies": "Mathlib AddMonoidAlgebra, Finpartition, finite sums/products, natural factorial and Möbius/partition identity. The identity argument is a mathematical source review, not a Lean proof receipt.",
+      "hypotheses": "For n>0 the partition has at least one block. The coefficient at (m,0) counts exactly balanced orientations whose components refine p before summation. The source common weight equals zero by weighted cancellation.",
+      "nonvacuity": "The formula supplies an integer finite expression in n,m independent of the feasibility predicate. No existence of a graph or value of the minimum is assumed.",
+      "quantifiers": "For each n,m, sum over all finite set partitions p of Fin n and unordered pairs lying in each block.",
+      "scope_and_credit": "This is a proposed coefficient answer to Question 1.15, not a formula quoted from the paper. The exact original question is covered via the enumerating expression and its leastness requirement.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The singleton is excluded explicitly, and for n=2,3,4 no balanced nontrivial orientation exists. At n=5 the coefficient count first becomes positive at m=8.",
+      "clause": "minimum",
+      "conclusion": "A proof supplies the exact count by the finite formula, both attainment and a universal lower bound, or returns none precisely when no graph exists.",
+      "definitions": "proposedMinimum searches List.range (n.choose 2 + 1) in increasing order for positive coefficient, with none at n≤1. IsLeast on a set includes membership and ∀ feasible value, m≤that value.",
+      "dependencies": "Finite natural range, find?, integer comparison, IsLeast and the coefficient identity.",
+      "hypotheses": "The formula uses no oracle for minimum or existence. Pair asymmetry bounds every count by n choose 2.",
+      "nonvacuity": "The all-n assertion compares an independently specified formula with the genuine feasible set.",
+      "quantifiers": "For every positive n, an iff records infeasibility and for every natural m an iff records exactly the least feasible count.",
+      "scope_and_credit": "Question 1.15 first sentence, “Given any positive integer n, how many arcs must a connected minimal sparsity DDMOG have?”",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At orders 1–4 both minima are undefined. At 11 and 12 the cited declarations give 18,19 vs 17,18, while at 24 and 25 they give 36,38 equal to Table 2.",
+      "clause": "comparison",
+      "conclusion": "Equality holds exactly when the baseline coefficient is positive, and the difference exactly when zero. Combined with the preceding none iff and leastness iff this decides the comparison at every meaningful order.",
+      "definitions": "paperMS is Table 2; connectedCoefficient counts qualifying connected graphs at baseline.",
+      "dependencies": "Theorem 1.14, coefficient counting, and the leastness/property of the two classes.",
+      "hypotheses": "At feasible n≥5, connected feasible graphs form a subclass of all nontrivial DDMOGs, so m≥baseline.",
+      "nonvacuity": "The small-order examples, the connected matrices and the fixed finite-order theorems distinguish equality and strict inequality cases.",
+      "quantifiers": "For every positive n and every returned minimum m, a baseline must exist and the difference is characterized by an iff.",
+      "scope_and_credit": "Question 1.15 says “Moreover, for which n does this number of arcs differ from MS(n)?” The pinned TrureTuring proofs refer only to n=11,12,24,25. The paper gives connected attainment for 13≤n≤23.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "29238b094991e8578ac38b974e4de03e9e1bec1a113f0c270e42fd5256297dec",
+  "repository": "lean4human/L4H-20261206-165902-3BA3-DDMOGConnectedMinimumArcCount",
+  "reviewer_operation": "site-review-iPZip2lTqEqPzyUQil6zoUHUpD4NXldDvwJYN1PLOwo",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Question 1.15, arXiv:2611.10196v1, https://arxiv.org/html/2611.10196v1#S1.Thmtheorem15: “Given any positive integer n, how many arcs must a connected minimal sparsity DDMOG have? Moreover, for which n does this number of arcs differ from MS(n)?” The paper immediately before the question reports connected examples attaining MS(n) when 13≤n≤23 and absence of found examples at 11,12 or >23. Definition 1.13 and Theorem 1.14 establish the unrestricted reference minimum; Definitions 1.1–1.2 and their following paragraph establish the graph and labeling class. The frozen manuscript and all Lean definitions preserve the original two demands. The coefficient calculation encodes every simple oriented graph on the consecutive labels and by partition inversion retains precisely connected balanced orientations. The singleton exclusion, bounded range, none iff, IsLeast iff and comparison iff therefore specify the full numerical answers over the original positive-order domain. The four cited finite-order source declarations are partial results only. The mathematical correspondence does not assert a verified proof receipt for the full target.",
+  "source_digest": "c7fb04dacb1cfc9a8a77acf5b06a6e092a485e7b0067006986089d0b8b9e3b35",
+  "target_id": "proposition"
+}
